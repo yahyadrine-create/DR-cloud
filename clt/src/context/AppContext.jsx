@@ -14,7 +14,7 @@ export const AppProvider = ({children})=>{
     const [isLoading, setIsLoading] = useState(true);
 
     //Upload Global State
-    const [isUploading, setIsUploading] = useState(true);
+    const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
 
     // Drive View State
@@ -80,32 +80,59 @@ export const AppProvider = ({children})=>{
         }
     }
 
-    const fetchDriveContent = useCallback(()=>{
-        async(folderId=currentFolderId ,search = searchQuery, sort= sortBy)=>{
-            if(!user) return;
-            setIsDriveLoading(true)
-            try{
-                const parentParam = folderId || "null";
-                const[folderRes,fileres, detailres] = await Promise.all([
-                    api.get("/api/folders",{params:{parent_id:parentParam}}),
-                    api.get("/api/files",{params:{folder_id:parentParam, search,sort}}),
-                    folderId ? api.get(`/api/folders/${folderId}`) :null,
-                    
-                ])
 
-                setFolders(folderRes.data.folders);
-                setFiles(fileres.data.files);
-                setBreadcrumbs(detailres?.data?.breadcrumbs || ROOT_BREADCRUMB)
-                
-            }catch(error){
-                toast.error("Failed to fetch drive content")
-            }finally{
-                setIsDriveLoading(false)
-            }
+const fetchDriveContent = useCallback(
+    async (folderId = currentFolderId, search = searchQuery, sort = sortBy) => {
+        if (!user) return;
 
+        setIsDriveLoading(true);
 
+        try {
+            const parentParam = folderId || "null";
+
+            const [folderRes, fileRes, detailRes] = await Promise.all([
+                api.get("/api/folders", {
+                    params: { parent_id: parentParam }
+                }),
+
+                api.get("/api/files", {
+                    params: {
+                        folder_id: parentParam,
+                        search,
+                        sort
+                    }
+                }),
+
+                folderId
+                    ? api.get(`/api/folders/${folderId}`)
+                    : Promise.resolve(null)
+            ]);
+
+            console.log("Folders:", folderRes.data);
+            console.log("Files:", fileRes.data);
+
+            setFolders(folderRes.data.folders || []);
+            setFiles(fileRes.data.files || []);
+
+            setBreadcrumbs(
+                detailRes?.data?.breadcrumbs || ROOT_BREADCRUMB
+            );
+
+        } catch (error) {
+            console.error("Drive fetch error:", error.response?.data || error);
+
+            toast.error(
+                error.response?.data?.error ||
+                "Failed to fetch drive content"
+            );
+
+        } finally {
+            setIsDriveLoading(false);
         }
-    },[user,currentFolderId,searchQuery,sortBy])
+    },
+    [user, currentFolderId, searchQuery, sortBy]
+);
+
 
     const value = {user,setUser,login,register,logout,isLoading,isAuthenticated:!!user,
         isUploading,setIsUploading,uploadProgress,setUploadProgress,refreshUser,currentFolderId,
