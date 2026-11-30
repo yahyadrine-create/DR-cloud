@@ -18,11 +18,11 @@ const FileCard = ({file, onPreview, onShare, onRename, onMove, onDelete}) => {
 
         <div>
             <h4 className="text-sm font-medium text-slate-800 truncate
-            group-hover:text-orange-700 transition-colors" titel={file.name}>
+            group-hover:text-orange-700 transition-colors" title={file.name}>
                 {file.name}
             </h4>
-            <div className='flex items-center justify-between text-[11px]'
-            text-slate-500 mt-1>
+            <div className='flex items-center justify-between text-[11px]
+            text-slate-500 mt-1'>
                     <span>{formatBytes(file.size)}</span>
                     <span>{format(new Date(file.created_at), "MMM d, yyyy")}</span>
             </div>

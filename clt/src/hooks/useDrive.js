@@ -126,22 +126,24 @@ export function useDrive() {
     };
 
     // Move Item
-    const moveItem = (item, targetFolderId) => {
-        const isFolder = isFolderItem(item);
-        const endpoint = isFolder ? "folders" : "files";
-        const id = item.id || item;
+    
+const moveItem = (item, targetFolderId) => {
+    const isFolder = isFolderItem(item);
+    const endpoint = isFolder ? "folders" : "files";
+    const id = item.id || item;
 
-        const payload = {
-            target_parent: targetFolderId
-        };
+    const payload = isFolder
+        ? { target_parent: targetFolderId }
+        : { target_folder: targetFolderId };
 
-        return runAction(
-            api.patch(`/api/${endpoint}/${id}/move`, payload),
-            `${isFolder ? "Folder" : "File"} moved.`,
-            "Error moving item.",
-            () => fetchDriveContent()
-        );
-    };
+    return runAction(
+        api.patch(`/api/${endpoint}/${id}/move`, payload),
+        `${isFolder ? "Folder" : "File"} moved.`,
+        "Error moving item.",
+        () => fetchDriveContent()
+    );
+};
+
 
     // Delete Item
     const deleteItem = (item) => {
